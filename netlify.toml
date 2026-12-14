@@ -3,6 +3,10 @@
   publish = "out"
   functions = "netlify/functions"
 
+# Pings IndexNow after the deploy is live (never during the build).
+[[plugins]]
+  package = "./netlify/plugins/indexnow"
+
 [functions]
   node_bundler = "esbuild"
 

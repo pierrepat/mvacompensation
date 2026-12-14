@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/generate-llms-txt.mjs && node scripts/ping-indexnow.mjs",
+    "build": "next build && node scripts/generate-llms-txt.mjs",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "start": "next start",
     "lint": "next lint",
     "index": "node scripts/gsc-index.mjs",
