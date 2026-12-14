@@ -272,6 +272,15 @@ export function Funnel({ locale, dict }: FunnelProps) {
         dispatch({ type: "SET_ERROR", error: t("error_submit_failed") });
         return;
       }
+      // Ad-platform conversion signals: no PII and no case details are sent.
+      // Both are no-ops unless the pixel / GA ID env vars are set.
+      const w = window as unknown as {
+        fbq?: (...a: unknown[]) => void;
+        gtag?: (...a: unknown[]) => void;
+      };
+      w.fbq?.("track", "Lead");
+      if (ctx.data.has_lawyer === "no") w.fbq?.("trackCustom", "QualifiedLead");
+      w.gtag?.("event", "generate_lead");
       dispatch({ type: "SET_SUBMITTING", value: false });
       goTo("thanks");
     } catch {

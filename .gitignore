@@ -35,3 +35,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 gsc-service-account.json
+
+# Private marketing plans (ad spend data, scripts)
+marketing/
