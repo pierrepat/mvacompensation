@@ -18,6 +18,7 @@ import {
 import { QuizShell } from "./QuizShell";
 import { OptionButton } from "./OptionButton";
 import { cn } from "@/lib/cn";
+import { getAttribution } from "@/lib/attribution";
 
 interface FunnelProps {
   locale: "en" | "es";
@@ -123,15 +124,20 @@ export function Funnel({ locale, dict }: FunnelProps) {
   // -- Submit lead to GHL webhook --
   const GHL_WEBHOOK = "https://services.leadconnectorhq.com/hooks/ownD7SHV7OSI7i5Ab74t/webhook-trigger/yHjhOVGqJRlxiG9ZCqLT";
 
-  const submitLead = useCallback(async () => {
+  // `otpVerified` is passed in by the OTP handler: reading ctx.data right after
+  // dispatching otp_verified=true still sees the old value (stale closure),
+  // which made every lead arrive in GHL as otp_verified="false".
+  const submitLead = useCallback(async (otpVerified: boolean) => {
     const d = ctx.data;
     const phone10 = normalizePhone(d.phone);
 
-    // Collect UTMs
+    // Collect UTMs seen on the quiz URL itself (kept for backward compatibility)
     let utms: Record<string, string> = {};
     try {
       utms = JSON.parse(sessionStorage.getItem("mva_utms") || "{}");
     } catch {}
+    // Where the visit really started (first page + external referrer)
+    const { session, first } = getAttribution();
 
     const payload = {
       // Identity
@@ -150,7 +156,7 @@ export function Funnel({ locale, dict }: FunnelProps) {
       has_lawyer: d.has_lawyer,
 
       // Compliance
-      otp_verified: String(d.otp_verified),
+      otp_verified: String(otpVerified || d.otp_verified),
       ip_address: d.ip_address,
       consent_timestamp: d.consent_timestamp,
       consent_text: "By submitting, you agree to our Privacy Policy and consent to receive calls, texts, and emails from MVA Compensation and its legal partners about your case.",
@@ -163,18 +169,23 @@ export function Funnel({ locale, dict }: FunnelProps) {
       locale: d.locale,
       tag: d.locale === "es" ? "es_lead_pending_review" : "en_lead_pending_review",
       submitted_at: new Date().toISOString(),
-      landing_url: utms.landing_url || "",
-      referrer: utms.referrer || "",
-      utm_source: utms.utm_source || "",
-      utm_medium: utms.utm_medium || "",
-      utm_campaign: utms.utm_campaign || "",
-      utm_content: utms.utm_content || "",
-      utm_term: utms.utm_term || "",
-      fbclid: utms.fbclid || "",
-      gclid: utms.gclid || "",
+      // landing_url / referrer = first page and external referrer of THIS visit
+      landing_url: session.landing_url || utms.landing_url || "",
+      referrer: session.referrer ?? utms.referrer ?? "",
+      quiz_url: utms.landing_url || window.location.href,
+      // first visit within the last 30 days (credits returning visitors correctly)
+      first_touch_landing_url: first.landing_url || "",
+      first_touch_referrer: first.referrer || "",
+      first_touch_at: first.ts ? new Date(first.ts).toISOString() : "",
+      utm_source: session.utm_source || utms.utm_source || "",
+      utm_medium: session.utm_medium || utms.utm_medium || "",
+      utm_campaign: session.utm_campaign || utms.utm_campaign || "",
+      utm_content: session.utm_content || utms.utm_content || "",
+      utm_term: session.utm_term || utms.utm_term || "",
+      fbclid: session.fbclid || utms.fbclid || "",
+      gclid: session.gclid || utms.gclid || "",
+      msclkid: session.msclkid || "",
     };
-
-    console.log("Submitting lead to GHL:", payload);
 
     const res = await fetch(GHL_WEBHOOK, {
       method: "POST",
@@ -256,7 +267,7 @@ export function Funnel({ locale, dict }: FunnelProps) {
         return;
       }
       dispatch({ type: "UPDATE", field: "otp_verified", value: true });
-      const submitted = await submitLead();
+      const submitted = await submitLead(true);
       if (!submitted) {
         dispatch({ type: "SET_ERROR", error: t("error_submit_failed") });
         return;

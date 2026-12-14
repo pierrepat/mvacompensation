@@ -24,7 +24,9 @@ export function AuthorBio({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>
           {isEn ? "By" : "Por"}{" "}
-          <strong className="text-gray-900">{author.name}</strong>
+          <a href={`/${locale}/about`} className="font-semibold text-gray-900 underline-offset-2 hover:underline">
+            {author.name}
+          </a>
           {author.credential && (
             <span className="text-gray-500">, {author.credential}</span>
           )}

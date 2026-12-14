@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/lib/i18n";
-import { getContentSlugs, getContentBySlug } from "@/lib/content";
+import { getIndexableSlugs, getContentBySlug } from "@/lib/content";
 import { BASE_URL } from "@/lib/seo";
 import {
   SHARED_STATIC_ROUTES,
@@ -31,12 +31,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({
         url: `${BASE_URL}/${locale}${route}`,
         lastModified: STATIC_LAST_MODIFIED,
-        changeFrequency: route === "" ? "weekly" : "monthly",
-        priority: route === "" ? 1 : 0.8,
         alternates: {
           languages: {
             en: `${BASE_URL}/en${route}`,
             es: `${BASE_URL}/es${route}`,
+            "x-default": `${BASE_URL}/en${route}`,
           },
         },
       });
@@ -46,19 +45,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({
         url: `${BASE_URL}/${locale}${route}`,
         lastModified: STATIC_LAST_MODIFIED,
-        changeFrequency: "monthly",
-        priority: 0.8,
         alternates: { languages: { [locale]: `${BASE_URL}/${locale}${route}` } },
       });
     }
   }
 
-  // Content pages: one entry per locale that actually has the slug, hreflang
-  // only to the other locale when that locale has the same slug.
+  // Content pages: one entry per locale that has the slug and is indexable
+  // (frontmatter `noindex: true` pages are left out). hreflang + x-default only
+  // when the other locale has the same indexable slug.
   for (const section of CONTENT_SECTIONS) {
     const slugsByLocale: Record<Locale, string[]> = {
-      en: getContentSlugs("en", section),
-      es: getContentSlugs("es", section),
+      en: getIndexableSlugs("en", section),
+      es: getIndexableSlugs("es", section),
     };
     for (const locale of locales) {
       const otherLocale: Locale = locale === "en" ? "es" : "en";
@@ -69,12 +67,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         };
         if (slugsByLocale[otherLocale].includes(slug)) {
           languages[otherLocale] = `${BASE_URL}/${otherLocale}${path}`;
+          languages["x-default"] = `${BASE_URL}/en${path}`;
         }
         entries.push({
           url: `${BASE_URL}/${locale}${path}`,
           lastModified: contentLastModified(locale, section, slug),
-          changeFrequency: "monthly",
-          priority: 0.9,
           alternates: { languages },
         });
       }

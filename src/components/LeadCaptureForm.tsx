@@ -30,8 +30,8 @@ export function LeadCaptureForm({
         </h3>
         <p className="mt-2 text-sm text-gray-600">
           {isEn
-            ? "Get a free evaluation in under 2 minutes. No obligation."
-            : "Evaluación gratis en menos de 2 minutos. Sin compromiso."}
+            ? "Get a free evaluation in under 2 minutes. No obligation. We match you with a bilingual attorney who only gets paid if you win."
+            : "Evaluación gratis en menos de 2 minutos. Sin compromiso. Te conectamos con un abogado bilingüe que cobra solo si gana."}
         </p>
         <Link
           href={href}
@@ -51,8 +51,8 @@ export function LeadCaptureForm({
         </p>
         <p className="text-xs text-gray-500 mt-1">
           {isEn
-            ? "Free evaluation — no obligation, takes 2 minutes."
-            : "Evaluación gratis — sin compromiso, toma 2 minutos."}
+            ? "Free evaluation. No obligation, takes 2 minutes."
+            : "Evaluación gratis, sin compromiso, toma 2 minutos."}
         </p>
       </div>
       <Link

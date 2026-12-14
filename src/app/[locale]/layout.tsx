@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ExitIntentModal } from "@/components/ExitIntentModal";
 import { Analytics } from "@/components/Analytics";
+import { AttributionCapture } from "@/components/AttributionCapture";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/JsonLd";
 
 const inter = Inter({
@@ -66,6 +67,7 @@ export default async function LocaleLayout({
         <Footer locale={params.locale} dict={dict} />
         <ExitIntentModal locale={params.locale} />
         <Analytics />
+        <AttributionCapture />
       </body>
     </html>
   );

@@ -219,9 +219,21 @@ function siblingsFor(city) {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 let written = 0;
+let skipped = 0;
 for (const city of DATA) {
-  const mdx = buildPage(city, siblingsFor(city));
-  fs.writeFileSync(path.join(OUT_DIR, `${city.slug}.mdx`), mdx);
+  const out = path.join(OUT_DIR, `${city.slug}.mdx`);
+  // Hand-written city pages carry `curated: true` in their frontmatter.
+  // Never overwrite them: the template is a starting point, not the final page.
+  if (fs.existsSync(out) && /^curated:\s*true/m.test(fs.readFileSync(out, "utf8"))) {
+    skipped++;
+    continue;
+  }
+  let mdx = buildPage(city, siblingsFor(city));
+  // Keep a `noindex: true` flag set by hand (thin template pages hidden from search).
+  if (fs.existsSync(out) && /^noindex:\s*true/m.test(fs.readFileSync(out, "utf8"))) {
+    mdx = mdx.replace(/^---\n([\s\S]*?)\n---/, (m, fm) => `---\n${fm}\nnoindex: true\n---`);
+  }
+  fs.writeFileSync(out, mdx);
   written++;
 }
-console.log(`Generated ${written} city pages in content/es/ciudades/`);
+console.log(`Generated ${written} city pages in content/es/ciudades/ (skipped ${skipped} curated)`);

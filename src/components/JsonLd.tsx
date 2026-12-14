@@ -1,14 +1,19 @@
 import type { Locale } from "@/lib/i18n";
 
 const baseUrl = "https://mvacompensation.com";
+const ORG_ID = `${baseUrl}/#organization`;
+const WEBSITE_ID = `${baseUrl}/#website`;
 
 export function OrganizationJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORG_ID,
     name: "MVA Compensation",
+    alternateName: "MVACompensation",
     url: baseUrl,
-    description: "Motor vehicle accident compensation information and attorney referral service.",
+    description:
+      "Independent bilingual publisher of car accident compensation information and a free attorney referral service. Not a law firm; does not provide legal advice.",
     areaServed: { "@type": "Country", name: "United States" },
     knowsLanguage: ["en", "es"],
     sameAs: [
@@ -28,47 +33,11 @@ export function WebSiteJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     name: "MVA Compensation",
     url: baseUrl,
     inLanguage: ["en", "es"],
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${baseUrl}/en/estados/{search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
-
-interface LegalServiceProps {
-  locale: Locale;
-}
-
-export function LegalServiceJsonLd({ locale }: LegalServiceProps) {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "LegalService",
-    name: "MVA Compensation",
-    url: `${baseUrl}/${locale}`,
-    description:
-      locale === "es"
-        ? "Información sobre compensación por accidentes de vehículos motorizados y evaluación gratuita de casos."
-        : "Motor vehicle accident compensation information and free case evaluation.",
-    serviceType: "Legal Information",
-    areaServed: {
-      "@type": "Country",
-      name: "United States",
-    },
-    inLanguage: locale,
+    publisher: { "@id": ORG_ID },
   };
 
   return (
@@ -152,16 +121,8 @@ export function ArticleJsonLd({
     inLanguage: locale,
     datePublished,
     dateModified: dateModified || datePublished,
-    publisher: {
-      "@type": "Organization",
-      name: "MVA Compensation",
-      url: baseUrl,
-    },
-    isPartOf: {
-      "@type": "WebSite",
-      name: "MVA Compensation",
-      url: baseUrl,
-    },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${baseUrl}/${locale}/${slug}`,

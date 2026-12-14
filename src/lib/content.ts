@@ -41,3 +41,16 @@ export function getAllContent<T extends BaseFrontmatter = ContentFrontmatter>(
   const slugs = getContentSlugs(locale, section);
   return slugs.map((slug) => getContentBySlug<T>(locale, section, slug).meta);
 }
+
+/** False when the page's frontmatter sets `noindex: true`. */
+export function isIndexable(locale: Locale, section: string, slug: string): boolean {
+  const filePath = path.join(contentDir, locale, section, `${slug}.mdx`);
+  if (!fs.existsSync(filePath)) return false;
+  const { data } = matter(fs.readFileSync(filePath, "utf-8"));
+  return data.noindex !== true;
+}
+
+/** Slugs that should appear in search: exist and are not noindex. */
+export function getIndexableSlugs(locale: Locale, section: string): string[] {
+  return getContentSlugs(locale, section).filter((slug) => isIndexable(locale, section, slug));
+}

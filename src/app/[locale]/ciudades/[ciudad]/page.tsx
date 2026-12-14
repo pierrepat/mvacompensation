@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import type { CityFrontmatter } from "@/lib/content-types";
-import { getContentSlugs, getContentBySlug } from "@/lib/content";
+import { getContentSlugs, getContentBySlug, getIndexableSlugs } from "@/lib/content";
 import { renderMDX } from "@/lib/mdx";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { ArticleJsonLd, FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
@@ -39,6 +39,7 @@ export async function generateMetadata({
     title: meta.title,
     description: meta.description,
     alternates: { canonical: url, languages: { es: url } },
+    ...(meta.noindex && { robots: { index: false, follow: true } }),
     openGraph: {
       title: meta.title,
       description: meta.description,
@@ -86,7 +87,7 @@ export default async function CiudadPage({
   ];
 
   // Other cities, same state first, for hub-and-spoke internal linking.
-  const allCities = getContentSlugs(params.locale, "ciudades")
+  const allCities = getIndexableSlugs(params.locale, "ciudades")
     .filter((s) => s !== params.ciudad)
     .map((slug) => {
       const { meta: m } = getContentBySlug<CityFrontmatter>(

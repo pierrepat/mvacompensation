@@ -6,7 +6,6 @@ import { ArrowRight, Shield, Clock, Phone, CheckCircle, Users, Scale, DollarSign
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionaries";
 import { quizUrl } from "@/lib/quiz-url";
-import { LegalServiceJsonLd } from "@/components/JsonLd";
 import { renderMDX } from "@/lib/mdx";
 import { pageAlternates } from "@/lib/seo";
 import matter from "gray-matter";
@@ -19,10 +18,10 @@ export async function generateMetadata({
   const isEs = params.locale === "es";
   return {
     title: isEs
-      ? "Compensación por Accidente de Auto en EE.UU. — Evaluación Gratis"
-      : "Car Accident Compensation in the US — Free Evaluation",
+      ? "Abogado de Accidentes de Auto en Español | Evaluación Gratis"
+      : "Car Accident Compensation in the US | Free Evaluation",
     description: isEs
-      ? "¿Tuviste un accidente de auto? Te conectamos gratis con el mejor abogado. Sin costo, sin compromiso. En español."
+      ? "¿Tuviste un accidente de auto en EE. UU.? Te conectamos gratis con un abogado de accidentes que habla español. Sin costo y sin compromiso."
       : "Were you in a car accident? We connect you with the best lawyer for free. No cost, no obligation.",
     alternates: pageAlternates(params.locale, ""),
   };
@@ -61,7 +60,6 @@ export default async function HomePage({
 
   return (
     <>
-      <LegalServiceJsonLd locale={params.locale} />
 
       {/* ─── HERO ─── */}
       <section className="relative bg-navy-950 overflow-hidden">
@@ -216,7 +214,7 @@ export default async function HomePage({
       {/* ─── INJURY + GUIDE LINKS ─── */}
       <section className="bg-white py-16 sm:py-20 border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 sm:grid-cols-2">
+          <div className={`grid gap-12 sm:grid-cols-2 ${isEs ? "lg:grid-cols-3" : ""}`}>
             {/* Injuries */}
             <div>
               <h2 className="text-2xl font-bold text-navy-900 mb-4">
@@ -251,12 +249,13 @@ export default async function HomePage({
               </h2>
               <div className="space-y-3">
                 {[
+                  ...(isEs ? [{ slug: "accidente-automovilistico", label: "Accidente automovilístico: guía de compensación" }] : []),
                   { slug: "cuanto-pagan-por-accidente-de-auto", label: isEs ? "¿Cuánto pagan por un accidente?" : "Average settlement amounts" },
                   { slug: "que-hacer-despues-de-un-accidente", label: isEs ? "Qué hacer después de un accidente" : "What to do after an accident" },
-                  { slug: "dolor-y-sufrimiento", label: isEs ? "Dolor y sufrimiento — ¿cuánto vale?" : "Pain and suffering settlements" },
-                  { slug: "accidente-sin-seguro", label: isEs ? "Accidente sin seguro — ¿puedo reclamar?" : "Accident without insurance" },
-                  { slug: "choque-por-detras", label: isEs ? "Choque por detrás — ¿cuánto pagan?" : "Rear-end collision settlements" },
-                  { slug: "accidente-con-fuga", label: isEs ? "Accidente con fuga (hit and run)" : "Hit and run — what to do" },
+                  { slug: "dolor-y-sufrimiento", label: isEs ? "Dolor y sufrimiento: ¿cuánto vale?" : "Pain and suffering settlements" },
+                  { slug: "accidente-sin-seguro", label: isEs ? "Accidente sin seguro: ¿puedo reclamar?" : "Accident without insurance" },
+                  { slug: "choque-por-detras", label: isEs ? "Choque por detrás: ¿cuánto pagan?" : "Rear-end collision settlements" },
+                  { slug: "accidente-con-fuga", label: isEs ? "Accidente con fuga (hit and run)" : "Hit and run: what to do" },
                 ].map((guide) => (
                   <Link
                     key={guide.slug}
@@ -272,6 +271,35 @@ export default async function HomePage({
                 {isEs ? "Ver todas las guías →" : "View all guides →"}
               </Link>
             </div>
+
+            {/* Cities (Spanish only: city pages exist in /es) */}
+            {isEs && (
+              <div>
+                <h2 className="text-2xl font-bold text-navy-900 mb-4">Abogados de accidentes por ciudad</h2>
+                <div className="space-y-3">
+                  {[
+                    { slug: "miami", label: "Abogados de accidentes de auto en Miami" },
+                    { slug: "los-angeles", label: "Abogados de accidentes en Los Ángeles" },
+                    { slug: "houston", label: "Abogados de accidentes en Houston" },
+                    { slug: "santa-ana", label: "Abogados de accidentes de auto en Santa Ana" },
+                    { slug: "nueva-york", label: "Abogados de accidentes en Nueva York" },
+                    { slug: "chicago", label: "Abogados de accidentes en Chicago" },
+                  ].map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/es/ciudades/${c.slug}`}
+                      className="flex items-center gap-2 text-sm text-gray-700 hover:text-navy-900 transition-colors group"
+                    >
+                      <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-navy-900 transition-colors" />
+                      {c.label}
+                    </Link>
+                  ))}
+                </div>
+                <Link href="/es/ciudades" className="inline-block mt-4 text-sm font-medium text-navy-900 hover:underline">
+                  Ver todas las ciudades →
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>

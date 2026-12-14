@@ -59,7 +59,7 @@ export default function Recursos({
 
   const hubs = [
     {
-      href: `/${locale}/guias/accidente-de-carro-que-hacer`,
+      href: locale === "es" ? "/es/guias/accidente-de-carro-que-hacer" : "/en/guias/que-hacer-despues-de-un-accidente",
       title: isEn ? "What to do after a crash, step by step" : "Qué hacer después de un accidente, paso a paso",
     },
     {

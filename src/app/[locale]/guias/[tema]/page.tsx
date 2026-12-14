@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import type { GuideFrontmatter } from "@/lib/content-types";
-import { getContentSlugs, getContentBySlug } from "@/lib/content";
+import { getContentSlugs, getContentBySlug, isIndexable } from "@/lib/content";
+import { contentAlternates } from "@/lib/seo";
 import { renderMDX } from "@/lib/mdx";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { ArticleJsonLd, FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
@@ -32,8 +33,9 @@ export async function generateMetadata({
   const altLocale = params.locale === "en" ? "es" : "en";
   return {
     title: meta.title,
+    ...(meta.noindex && { robots: { index: false, follow: true } }),
     description: meta.description,
-    alternates: { canonical: url, languages: { [params.locale]: url, [altLocale]: `${baseUrl}/${altLocale}/guias/${params.tema}`, "x-default": `${baseUrl}/en/guias/${params.tema}` } },
+    alternates: contentAlternates(params.locale, "guias", params.tema, !meta.noindex && isIndexable(altLocale, "guias", params.tema)),
     openGraph: { title: meta.title, description: meta.description, url, type: "article", locale: params.locale, publishedTime: meta.publishedAt, modifiedTime: meta.lastUpdated },
   };
 }

@@ -11,6 +11,11 @@ export type BaseFrontmatter = {
   lastUpdated: string;
   ogImage?: string;
   schema?: "Article" | "FAQPage" | "HowTo" | "MedicalCondition";
+  // true = page stays live for visitors but is kept out of search indexes,
+  // the sitemap, hreflang and llms.txt (thin or template pages).
+  noindex?: boolean;
+  // true = hand-written page; generators must never overwrite it.
+  curated?: boolean;
 };
 
 export type StateFrontmatter = BaseFrontmatter & {

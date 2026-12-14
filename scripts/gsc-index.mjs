@@ -6,7 +6,13 @@ const SCOPES = ["https://www.googleapis.com/auth/indexing"];
 const INDEXING_API = "https://indexing.googleapis.com/v3/urlNotifications:publish";
 const SITEMAP_URL = "https://mvacompensation.com/sitemap.xml";
 const KEY_FILE = path.resolve("gsc-service-account.json");
+const INSPECTION_FILE = path.resolve("gsc-inspection.json");
 const BATCH_DELAY_MS = 1000;
+
+// Default: only ping URLs that GSC says are NOT indexed (per gsc-inspection.json,
+// refreshed with `npm run inspect`). Pinging already-indexed pages wastes the
+// 200/day quota. `--all` restores the old submit-everything behaviour.
+const submitAll = process.argv.includes("--all");
 
 if (!fs.existsSync(KEY_FILE)) {
   console.error(`
@@ -71,10 +77,25 @@ async function submitUrl(client, url) {
   }
 }
 
+function notIndexedUrls(sitemapUrls) {
+  if (!fs.existsSync(INSPECTION_FILE)) {
+    console.error("Missing gsc-inspection.json. Run `npm run inspect` first, or pass --all.");
+    process.exit(1);
+  }
+  const { results } = JSON.parse(fs.readFileSync(INSPECTION_FILE, "utf8"));
+  const inSitemap = new Set(sitemapUrls);
+  return results
+    .filter((r) => r.verdict !== "PASS" && inSitemap.has(r.url))
+    .filter((r) => !/redirect|noindex|blocked/i.test(r.coverageState || ""))
+    .map((r) => r.url);
+}
+
 async function main() {
   console.log("Fetching sitemap URLs...");
-  const urls = await fetchSitemapUrls();
-  console.log(`Found ${urls.length} URLs in sitemap\n`);
+  const sitemapUrls = await fetchSitemapUrls();
+  console.log(`Found ${sitemapUrls.length} URLs in sitemap`);
+  const urls = submitAll ? sitemapUrls : notIndexedUrls(sitemapUrls);
+  console.log(submitAll ? "Submitting ALL sitemap URLs\n" : `Submitting ${urls.length} NOT-indexed URLs only\n`);
 
   console.log("Authenticating with Google...");
   const client = await getAuthClient();

@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import type { InjuryFrontmatter } from "@/lib/content-types";
-import { getContentSlugs, getContentBySlug } from "@/lib/content";
+import { getContentSlugs, getContentBySlug, isIndexable } from "@/lib/content";
+import { contentAlternates } from "@/lib/seo";
 import { renderMDX } from "@/lib/mdx";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { ArticleJsonLd, FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
@@ -40,15 +41,9 @@ export async function generateMetadata({
 
   return {
     title: meta.title,
+    ...(meta.noindex && { robots: { index: false, follow: true } }),
     description: meta.description,
-    alternates: {
-      canonical: url,
-      languages: {
-        [params.locale]: url,
-        [altLocale]: `${baseUrl}/${altLocale}/lesiones/${params.tipo}`,
-        "x-default": `${baseUrl}/en/lesiones/${params.tipo}`,
-      },
-    },
+    alternates: contentAlternates(params.locale, "lesiones", params.tipo, !meta.noindex && isIndexable(altLocale, "lesiones", params.tipo)),
     openGraph: {
       title: meta.title,
       description: meta.description,

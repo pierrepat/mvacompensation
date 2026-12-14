@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import type { StateFrontmatter, CityFrontmatter } from "@/lib/content-types";
-import { getContentSlugs, getContentBySlug } from "@/lib/content";
+import { getContentSlugs, getContentBySlug, isIndexable, getIndexableSlugs } from "@/lib/content";
+import { contentAlternates } from "@/lib/seo";
 import { renderMDX } from "@/lib/mdx";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { ArticleJsonLd, FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
@@ -40,15 +41,9 @@ export async function generateMetadata({
 
   return {
     title: meta.title,
+    ...(meta.noindex && { robots: { index: false, follow: true } }),
     description: meta.description,
-    alternates: {
-      canonical: url,
-      languages: {
-        [params.locale]: url,
-        [altLocale]: `${baseUrl}/${altLocale}/estados/${params.estado}`,
-        "x-default": `${baseUrl}/en/estados/${params.estado}`,
-      },
-    },
+    alternates: contentAlternates(params.locale, "estados", params.estado, !meta.noindex && isIndexable(altLocale, "estados", params.estado)),
     openGraph: {
       title: meta.title,
       description: meta.description,
@@ -97,7 +92,7 @@ export default async function EstadoPage({
   ];
 
   // Build related state links (other states)
-  const allSlugs = getContentSlugs(params.locale, "estados");
+  const allSlugs = getIndexableSlugs(params.locale, "estados");
   const otherStates = allSlugs
     .filter((s) => s !== params.estado)
     .map((slug) => {
@@ -113,7 +108,7 @@ export default async function EstadoPage({
     });
 
   // Cities in this state (hub-and-spoke internal linking aids crawl/indexation).
-  const cityLinks = getContentSlugs(params.locale, "ciudades")
+  const cityLinks = getIndexableSlugs(params.locale, "ciudades")
     .map((slug) => {
       const { meta: m } = getContentBySlug<CityFrontmatter>(
         params.locale,
